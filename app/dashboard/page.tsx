@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "../../lib/auth";
 import AgentConsole from "./agent-console";
+import Approvals from "./approvals";
 
 export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -17,7 +18,9 @@ export default async function DashboardPage() {
         <h1>Operations Control Centre</h1>
         <p>Signed in as {session.user.email}</p>
       </header>
+
       <AgentConsole />
+      <Approvals />
     </main>
   );
 }
