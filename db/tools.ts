@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, or } from "drizzle-orm";
+import { and, desc, eq, ilike, lte, or } from "drizzle-orm";
 import { db } from "./index";
 import {
   approvals,
@@ -42,9 +42,7 @@ export async function getCustomer(input: {
   };
 }
 
-export async function getOrder(input: {
-  orderNumber: string;
-}) {
+export async function getOrder(input: { orderNumber: string }) {
   const order = await db.query.orders.findFirst({
     where: eq(orders.orderNumber, input.orderNumber),
   });
@@ -159,29 +157,19 @@ export async function getInventoryAlerts() {
         eq(inventory.quantityOnHand, 0),
         and(
           eq(products.status, "active"),
-          // The SQL condition below is represented with the query result
-          // filtering because Drizzle's typed comparison is not needed here.
+          lte(inventory.quantityOnHand, inventory.reorderLevel),
         ),
       ),
     );
 
-  return rows
-    .filter(
-      (row) =>
-        row.quantityOnHand === 0 ||
-        (row.productStatus === "active" &&
-          row.quantityOnHand <= row.reorderLevel),
-    )
-    .map((row) => ({
-      ...row,
-      stockState:
-        row.quantityOnHand === 0 ? "out_of_stock" : "low_stock",
-    }));
+  return rows.map((row) => ({
+    ...row,
+    stockState:
+      row.quantityOnHand === 0 ? "out_of_stock" : "low_stock",
+  }));
 }
 
-export async function getInvoice(input: {
-  invoiceNumber: string;
-}) {
+export async function getInvoice(input: { invoiceNumber: string }) {
   const invoice = await db.query.invoices.findFirst({
     where: eq(invoices.invoiceNumber, input.invoiceNumber),
   });
