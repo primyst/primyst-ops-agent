@@ -2,7 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const protectedPaths = ["/dashboard", "/api/agent"];
+  const protectedPaths = ["/dashboard", "/api/agent", "/api/approvals"];
   const shouldProtect = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path),
   );
@@ -23,5 +23,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/agent/:path*"],
+  matcher: ["/dashboard/:path*", "/api/agent/:path*", "/api/approvals/:path*"],
 };
