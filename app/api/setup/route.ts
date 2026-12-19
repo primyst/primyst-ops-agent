@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
-import { user } from "@/db/schema/auth";
+import { db } from "../../../db";
+import { user } from "../../../db/schema/auth";
 import { sql } from "drizzle-orm";
-import { auth } from "@/lib/auth";
+import { auth } from "../../../lib/auth";
 
 const setupSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -28,9 +28,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await auth.api.signUpEmail({
-      body: parsed.data,
-    });
+    const result = await auth.api.signUpEmail({ body: parsed.data });
 
     if (!result?.user) {
       return NextResponse.json({ error: "Could not create the staff account." }, { status: 500 });
