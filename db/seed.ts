@@ -49,7 +49,7 @@ async function seed() {
       { sku: "SKU-102", name: "English Breakfast Tea 80ct", description: "Wholesale tea box", unitPrice: "18.50" },
       { sku: "SKU-103", name: "Wholegrain Cereal 500g", description: "Retail cereal pack", unitPrice: "12.00" },
       { sku: "SKU-104", name: "Sunflower Oil 1L", description: "Wholesale cooking oil", unitPrice: "9.75" },
-      { sku: "SKU-105", name: "Orange Juice 1L", description: "Wholesale juice bottle", unitPrice: "14.25" },
+      { sku: "SKU-105", name: "Orange Juice 1L", description: "Wholesale juice bottle", unitPrice: "19.00" },
     ]).returning();
 
     await tx.insert(inventory).values([
@@ -84,14 +84,14 @@ async function seed() {
         status: "confirmed",
         paymentStatus: "unpaid",
         requestedDeliveryDate: new Date("2026-12-24T10:00:00Z"),
-        totalAmount: "490.00",
+        totalAmount: "485.00",
         notes: "Credit review may be required for additional items",
       },
     ]).returning();
 
     await tx.insert(orderItems).values([
       { orderId: order1048.id, productId: coffee.id, quantity: 10, unitPrice: "42.00" },
-      { orderId: order1048.id, productId: tea.id, quantity: 20, unitPrice: "18.00" },
+      { orderId: order1048.id, productId: tea.id, quantity: 20, unitPrice: "18.50" },
       { orderId: order1048.id, productId: cereal.id, quantity: 20, unitPrice: "12.00" },
       { orderId: order1049.id, productId: coffee.id, quantity: 8, unitPrice: "42.00" },
       { orderId: order1049.id, productId: juice.id, quantity: 12, unitPrice: "19.00" },
@@ -122,7 +122,7 @@ async function seed() {
         invoiceNumber: "INV-1050",
         customerId: oakline.id,
         orderId: order1050.id,
-        amount: "490.00",
+        amount: "485.00",
         amountPaid: "0.00",
         dueDate: new Date("2026-12-15T00:00:00Z"),
         status: "overdue",
