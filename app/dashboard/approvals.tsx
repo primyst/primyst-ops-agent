@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 type Approval = {
   id: string;
   type: string;
+  status: "pending" | "approved";
   reason: string;
   requestedBy: string;
   createdAt: string;
@@ -75,9 +76,19 @@ export default function Approvals() {
         return;
       }
 
-      setApprovals((current) =>
-        current.filter((approval) => approval.id !== approvalId),
-      );
+      if (decision === "approved") {
+        setApprovals((current) =>
+          current.map((approval) =>
+            approval.id === approvalId
+              ? { ...approval, status: "approved" }
+              : approval,
+          ),
+        );
+      } else {
+        setApprovals((current) =>
+          current.filter((approval) => approval.id !== approvalId),
+        );
+      }
     } catch {
       setError("Could not reach the approvals service.");
     }
@@ -113,12 +124,18 @@ export default function Approvals() {
           </small>
 
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            <button onClick={() => decide(approval.id, "approved")}>
-              Approve
-            </button>
-            <button onClick={() => decide(approval.id, "rejected")}>
-              Reject
-            </button>
+            {approval.status === "pending" ? (
+              <>
+                <button onClick={() => decide(approval.id, "approved")}>
+                  Approve
+                </button>
+                <button onClick={() => decide(approval.id, "rejected")}>
+                  Reject
+                </button>
+              </>
+            ) : (
+              <button onClick={() => execute(approval.id)}>Execute</button>
+            )}
           </div>
         </article>
       ))}
