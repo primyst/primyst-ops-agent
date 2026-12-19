@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { authClient } from "../../lib/auth-client";
 
 export default function SetupForm() {
   const router = useRouter();
@@ -16,27 +17,21 @@ export default function SetupForm() {
     setError("");
     setLoading(true);
 
-    try {
-      const response = await fetch("/api/setup", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
+    const { error: signUpError } = await authClient.signUp.email({
+      name,
+      email,
+      password,
+      callbackURL: "/dashboard",
+    });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error ?? "Setup failed.");
-        return;
-      }
-
-      router.push("/dashboard");
-      router.refresh();
-    } catch {
-      setError("Setup failed. Try again.");
-    } finally {
+    if (signUpError) {
+      setError(signUpError.message ?? "Setup failed.");
       setLoading(false);
+      return;
     }
+
+    router.push("/dashboard");
+    router.refresh();
   }
 
   return (
