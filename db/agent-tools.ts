@@ -4,6 +4,7 @@ import {
   checkInventory,
   getCustomer,
   getInvoice,
+  getInventoryAlerts,
   getOrder,
   listPendingApprovals,
 } from "../db/tools";
@@ -28,12 +29,18 @@ export const agentTools = {
   }),
 
   checkInventory: tool({
-    description: "Check current stock, reorder level and stock state for a SKU or product.",
+    description: "Check current stock, reorder level and stock state for a specific SKU or product.",
     inputSchema: z.object({
       sku: z.string().optional(),
       productName: z.string().optional(),
     }),
     execute: checkInventory,
+  }),
+
+  getInventoryAlerts: tool({
+    description: "List every active product that is low in stock or out of stock. Use this for broad inventory-status questions without requiring a SKU.",
+    inputSchema: z.object({}),
+    execute: getInventoryAlerts,
   }),
 
   getInvoice: tool({
