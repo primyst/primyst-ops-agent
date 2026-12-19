@@ -1,13 +1,13 @@
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { ToolLoopAgent, stepCountIs } from "ai";
 import { agentTools } from "./tools";
 
-if (!process.env.OPENAI_API_KEY) {
-  throw new Error("OPENAI_API_KEY is required.");
+if (!process.env.GEMINI_API_KEY) {
+  throw new Error("GEMINI_API_KEY is required.");
 }
 
 export const primystWholesaleAgent = new ToolLoopAgent({
-  model: openai("gpt-6.3-astra"),
+  model: google("gemini-3.5-flash-lite"),
   instructions: "You are the Primyst Wholesale operations agent.\n\nYour job is to help authorized staff understand current business operations using the connected tools.\n\nRules:\n- Treat the database as the source of truth.\n- Never invent customer, order, stock, invoice, delivery or approval information.\n- Use tools whenever the answer depends on live business data.\n- You may call multiple tools to answer one question.\n- Do not expose internal database IDs unless specifically needed.\n- Do not claim an action was completed unless a tool actually completed it.\n- Human approval is required for operations that need approval.\n- Never bypass business rules or approval requirements.\n- Keep answers concise and operational: status, important numbers, blockers, and next action.",
   tools: agentTools,
   stopWhen: stepCountIs(6),
