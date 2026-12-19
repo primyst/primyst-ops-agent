@@ -41,6 +41,23 @@ export default function Approvals() {
     void load();
   }, []);
 
+  async function execute(approvalId: string) {
+    setError("");
+    const response = await fetch("/api/approvals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ approvalId, action: "execute" }),
+    });
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      setError(body.error || "Could not execute approval.");
+      return;
+    }
+
+    setApprovals((current) => current.filter((item) => item.id !== approvalId));
+  }
+
   async function decide(approvalId: string, decision: "approved" | "rejected") {
     setError("");
 
