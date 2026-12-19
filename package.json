@@ -5,7 +5,8 @@
   "scripts": {
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx db/seed.ts",
-    "db:check": "drizzle-kit check"
+    "db:check": "drizzle-kit check",
+    "agent:test": "tsx agent/run.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.1",
