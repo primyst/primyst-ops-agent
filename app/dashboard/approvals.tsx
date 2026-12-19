@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Approval = {
   id: string;
   type: string;
-  status: "pending" | "approved";
+  status: "pending";
   reason: string;
   requestedBy: string;
   createdAt: string;
@@ -42,23 +42,6 @@ export default function Approvals() {
     void load();
   }, []);
 
-  async function execute(approvalId: string) {
-    setError("");
-    const response = await fetch("/api/approvals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ approvalId, action: "execute" }),
-    });
-
-    if (!response.ok) {
-      const body = await response.json().catch(() => ({}));
-      setError(body.error || "Could not execute approval.");
-      return;
-    }
-
-    setApprovals((current) => current.filter((item) => item.id !== approvalId));
-  }
-
   async function decide(approvalId: string, decision: "approved" | "rejected") {
     setError("");
 
@@ -76,19 +59,9 @@ export default function Approvals() {
         return;
       }
 
-      if (decision === "approved") {
-        setApprovals((current) =>
-          current.map((approval) =>
-            approval.id === approvalId
-              ? { ...approval, status: "approved" }
-              : approval,
-          ),
-        );
-      } else {
-        setApprovals((current) =>
-          current.filter((approval) => approval.id !== approvalId),
-        );
-      }
+      setApprovals((current) =>
+        current.filter((approval) => approval.id !== approvalId),
+      );
     } catch {
       setError("Could not reach the approvals service.");
     }
@@ -124,18 +97,12 @@ export default function Approvals() {
           </small>
 
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            {approval.status === "pending" ? (
-              <>
-                <button onClick={() => decide(approval.id, "approved")}>
-                  Approve
-                </button>
-                <button onClick={() => decide(approval.id, "rejected")}>
-                  Reject
-                </button>
-              </>
-            ) : (
-              <button onClick={() => execute(approval.id)}>Execute</button>
-            )}
+            <button onClick={() => decide(approval.id, "approved")}>
+              Approve
+            </button>
+            <button onClick={() => decide(approval.id, "rejected")}>
+              Reject
+            </button>
           </div>
         </article>
       ))}
