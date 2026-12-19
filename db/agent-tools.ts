@@ -55,6 +55,6 @@ export const agentTools = {
     inputSchema: z.object({
       orderId: z.string().uuid(),
     }),
-    execute: canConfirmOrder,
+    execute: ({ orderId }) => canConfirmOrder(orderId),
   }),
 };
