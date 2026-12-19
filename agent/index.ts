@@ -2,8 +2,8 @@ import { google } from "@ai-sdk/google";
 import { ToolLoopAgent, stepCountIs } from "ai";
 import { agentTools } from "./tools";
 
-if (!process.env.GEMINI_API_KEY) {
-  throw new Error("GEMINI_API_KEY is required.");
+if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+  throw new Error("GOOGLE_GENERATIVE_AI_API_KEY is required.");
 }
 
 export const primystWholesaleAgent = new ToolLoopAgent({
