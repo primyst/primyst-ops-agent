@@ -12,6 +12,7 @@
     "agent:test": "tsx agent/run.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^3.0.0",
     "ai": "^7.1.0",
     "better-auth": "^1.7.0",
     "dotenv": "^16.5.0",
