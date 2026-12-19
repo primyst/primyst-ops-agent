@@ -130,4 +130,12 @@ export const conversations = pgTable("conversations", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const whatsappMessages = pgTable("whatsapp_messages", {
+  messageId: varchar("message_id", { length: 160 }).primaryKey(),
+  phoneNumber: varchar("phone_number", { length: 40 }).notNull(),
+  message: text("message").notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("received"),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export * from "./auth";
