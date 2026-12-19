@@ -1,15 +1,21 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "./index";
-import { approvals, customers, inventory, orderItems, orders, products } from "./schema";
+import {
+  activityLogs,
+  approvals,
+  customers,
+  inventory,
+  orderItems,
+  orders,
+  products,
+} from "./schema";
 
 export type OrderCheckResult =
   | { allowed: true; reason: null }
   | { allowed: false; reason: string; requiresApproval: boolean };
 
 export async function canConfirmOrder(orderId: string): Promise<OrderCheckResult> {
-  const order = await db.query.orders.findFirst({
-    where: eq(orders.id, orderId),
-  });
+  const order = await db.query.orders.findFirst({ where: eq(orders.id, orderId) });
 
   if (!order) return { allowed: false, reason: "Order not found.", requiresApproval: false };
   if (order.status !== "draft" && order.status !== "confirmed") {
