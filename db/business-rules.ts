@@ -94,6 +94,55 @@ export async function requestOrderApproval(input: {
   return approval;
 }
 
+export async function decideApproval(input: {
+  approvalId: string;
+  decision: "approved" | "rejected";
+  reviewedBy: string;
+}) {
+  return db.transaction(async (tx) => {
+    const approval = await tx.query.approvals.findFirst({
+      where: eq(approvals.id, input.approvalId),
+    });
+
+    if (!approval) throw new Error("Approval not found.");
+    if (approval.status !== "pending") {
+      throw new Error("Approval has already been decided.");
+    }
+
+    const [updated] = await tx
+      .update(approvals)
+      .set({
+        status: input.decision,
+        reviewedBy: input.reviewedBy,
+        reviewedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(approvals.id, input.approvalId),
+          eq(approvals.status, "pending"),
+        ),
+      )
+      .returning();
+
+    if (!updated) throw new Error("Approval could not be updated.");
+
+    await tx.insert(activityLogs).values({
+      actorType: "user",
+      actorId: input.reviewedBy,
+      action: `approval_${input.decision}`,
+      entityType: "approval",
+      entityId: approval.id,
+      metadata: JSON.stringify({
+        type: approval.type,
+        orderId: approval.orderId,
+        customerId: approval.customerId,
+      }),
+    });
+
+    return updated;
+  });
+}
+
 export async function reserveOrderStock(orderId: string) {
   return db.transaction(async (tx) => {
     const items = await tx
