@@ -9,5 +9,5 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
-  "include": ["db/**/*.ts", "drizzle.config.ts"]
+  "include": ["db/**/*.ts", "agent/**/*.ts", "drizzle.config.ts"]
 }
