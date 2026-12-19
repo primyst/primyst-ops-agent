@@ -142,6 +142,43 @@ export async function checkInventory(input: {
   }));
 }
 
+export async function getInventoryAlerts() {
+  const rows = await db
+    .select({
+      sku: products.sku,
+      productName: products.name,
+      unitPrice: products.unitPrice,
+      productStatus: products.status,
+      quantityOnHand: inventory.quantityOnHand,
+      reorderLevel: inventory.reorderLevel,
+    })
+    .from(products)
+    .innerJoin(inventory, eq(inventory.productId, products.id))
+    .where(
+      or(
+        eq(inventory.quantityOnHand, 0),
+        and(
+          eq(products.status, "active"),
+          // The SQL condition below is represented with the query result
+          // filtering because Drizzle's typed comparison is not needed here.
+        ),
+      ),
+    );
+
+  return rows
+    .filter(
+      (row) =>
+        row.quantityOnHand === 0 ||
+        (row.productStatus === "active" &&
+          row.quantityOnHand <= row.reorderLevel),
+    )
+    .map((row) => ({
+      ...row,
+      stockState:
+        row.quantityOnHand === 0 ? "out_of_stock" : "low_stock",
+    }));
+}
+
 export async function getInvoice(input: {
   invoiceNumber: string;
 }) {
