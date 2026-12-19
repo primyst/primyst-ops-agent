@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { z } from "zod";
+import { auth } from "../../../lib/auth";
 import { askPrimystWholesale } from "../../../agent";
 
 export const runtime = "nodejs";
@@ -8,19 +10,10 @@ const requestSchema = z.object({
   prompt: z.string().trim().min(1).max(2000),
 });
 
-function isAuthorized(request: Request) {
-  const expected = process.env.AGENT_API_KEY;
-  const provided = request.headers.get("authorization");
-
-  return Boolean(
-    expected &&
-      provided?.startsWith("Bearer ") &&
-      provided.slice(7) === expected,
-  );
-}
-
 export async function POST(request: Request) {
-  if (!isAuthorized(request)) {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -42,7 +35,10 @@ export async function POST(request: Request) {
       steps: result.steps,
     });
   } catch (error) {
-    console.error("agent request failed", error);
+    console.error("agent request failed", {
+      userId: session.user.id,
+      error,
+    });
 
     return Response.json(
       { error: "The operations agent could not complete the request." },
