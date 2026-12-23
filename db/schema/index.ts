@@ -105,4 +105,3 @@ export const activityLogs = pgTable("activity_logs", {
   createdAt: createdAt(),
 });
 
-export * from "./auth";
