@@ -1,27 +1,16 @@
-import { getSessionCookie } from "better-auth/cookies";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
+// One shared staff password until real login is added
 export function proxy(request: NextRequest) {
-  const protectedPaths = ["/dashboard", "/api/agent", "/api/approvals"];
-  const shouldProtect = protectedPaths.some((path) =>
-    request.nextUrl.pathname.startsWith(path),
-  );
+  const password = process.env.APP_PASSWORD;
+  const header = request.headers.get("authorization");
 
-  if (!shouldProtect) {
+  if (password && header === `Basic ${btoa(`staff:${password}`)}`) {
     return NextResponse.next();
   }
 
-  if (!getSessionCookie(request)) {
-    if (request.nextUrl.pathname.startsWith("/api/")) {
-      return Response.json({ error: "Unauthorized." }, { status: 401 });
-    }
-
-    return NextResponse.redirect(new URL("/sign-in", request.url));
-  }
-
-  return NextResponse.next();
+  return new NextResponse("Sign in required", {
+    status: 401,
+    headers: { "WWW-Authenticate": 'Basic realm="Primyst Ops"' },
+  });
 }
-
-export const config = {
-  matcher: ["/dashboard/:path*", "/api/agent/:path*", "/api/approvals/:path*"],
-};
