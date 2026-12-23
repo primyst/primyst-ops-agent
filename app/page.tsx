@@ -3,6 +3,7 @@ import { db } from "../db";
 import { customers, intakeMessages, orders, products } from "../db/schema";
 import { draftMessage, saveMessage } from "./actions";
 import { confirmOrder } from "./confirm";
+import { decideOrder } from "./decide";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <strong>{o.orderNumber}</strong> · {o.status === "draft" ? "held for approval" : o.status}
           <div>{clientNames.get(o.customerId) ?? "Inactive customer"} · {o.totalAmount}</div>
           {o.notes && <small>{o.notes}</small>}
+          {o.status === "draft" && (
+            <form action={decideOrder} style={{ marginTop: 8 }}>
+              <input type="hidden" name="orderId" value={o.id} />
+              <button type="submit" name="decision" value="approve" style={field}>Approve</button>
+              <button type="submit" name="decision" value="reject" style={field}>Reject</button>
+            </form>
+          )}
         </article>
       ))}
     </main>
